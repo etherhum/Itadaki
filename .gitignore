@@ -1,0 +1,64 @@
+### Maven ###
+target/
+.mvn/wrapper/maven-wrapper.jar
+!**/src/main/**/target/
+!**/src/test/**/target/
+HELP.md
+
+### Données locales (H2, exports) ###
+/data/
+*.mv.db
+*.trace.db
+*.lock.db
+
+### Secrets / config locale ###
+.env
+.env.*
+!.env.example
+
+### Frontend (détails dans frontend/.gitignore) ###
+frontend/node_modules/
+frontend/build/
+frontend/.svelte-kit/
+
+### Python (outil d'import OFF) ###
+__pycache__/
+.venv/
+*.pyc
+
+### Logs ###
+*.log
+logs/
+
+### STS ###
+.apt_generated
+.classpath
+.factorypath
+.project
+.settings
+.springBeans
+.sts4-cache
+
+### IntelliJ IDEA ###
+.idea
+*.iws
+*.iml
+*.ipr
+out/
+
+### NetBeans ###
+/nbproject/private/
+/nbbuild/
+/dist/
+/nbdist/
+/.nb-gradle/
+build/
+!**/src/main/**/build/
+!**/src/test/**/build/
+
+### VS Code ###
+.vscode/
+
+### OS ###
+.DS_Store
+Thumbs.db

@@ -1,0 +1,528 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<model xmlns="http://www.opengroup.org/xsd/archimate/3.0/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.opengroup.org/xsd/archimate/3.0/ http://www.opengroup.org/xsd/archimate/3.1/archimate3_Diagram.xsd" identifier="id-itadaki">
+  <name xml:lang="fr">Itadaki</name>
+  <documentation xml:lang="fr">POC EPITA (cours Spring AI), équipe gitpushforce : analyse nutritionnelle d’une photo de plat et corrections « ce n’est pas ça, c’est … ».</documentation>
+  <elements>
+    <element identifier="id-st-user" xsi:type="Stakeholder"><name xml:lang="fr">Utilisateur soucieux de son alimentation</name></element>
+    <element identifier="id-st-jury" xsi:type="Stakeholder"><name xml:lang="fr">Équipe pédagogique EPITA</name></element>
+    <element identifier="id-dr-saisie" xsi:type="Driver"><name xml:lang="fr">Saisie manuelle des repas fastidieuse</name><documentation xml:lang="fr">Peser et saisir chaque aliment décourage le suivi.</documentation></element>
+    <element identifier="id-as-erreurs" xsi:type="Assessment"><name xml:lang="fr">L'IA confond des plats proches</name><documentation xml:lang="fr">Riz / quinoa, burger / kebab… : la photo seule ne suffit pas toujours.</documentation></element>
+    <element identifier="id-go-suivi" xsi:type="Goal"><name xml:lang="fr">Suivre son alimentation à partir d’une photo</name></element>
+    <element identifier="id-go-fiable" xsi:type="Goal"><name xml:lang="fr">Des estimations fiables et corrigeables</name></element>
+    <element identifier="id-co-sujet" xsi:type="Constraint"><name xml:lang="fr">Stack imposée : Spring AI, JPA + H2, modèle local</name><documentation xml:lang="fr">Spring AI + Ollama (gemma4), Spring Data JPA, H2, stockage S3, Swagger.</documentation></element>
+    <element identifier="id-rq-analyse" xsi:type="Requirement"><name xml:lang="fr">Estimer plat, calories et macros depuis une photo</name></element>
+    <element identifier="id-rq-historique" xsi:type="Requirement"><name xml:lang="fr">Historique des repas et évolution</name></element>
+    <element identifier="id-rq-sources" xsi:type="Requirement"><name xml:lang="fr">Valeurs issues d’une base nutritionnelle</name></element>
+    <element identifier="id-rq-correction" xsi:type="Requirement"><name xml:lang="fr">Corriger l’IA en langage naturel</name><documentation xml:lang="fr">« Ce n’est pas du riz, c’est du quinoa » : nouvelle tentative, historique conservé.</documentation></element>
+    <element identifier="id-pr-calc" xsi:type="Principle"><name xml:lang="fr">Le LLM perçoit, Java calcule</name><documentation xml:lang="fr">Le modèle identifie les aliments et estime les grammes ; les calories et macros sont calculées en Java (règle d’Atwater).</documentation></element>
+    <element identifier="id-ba-user" xsi:type="BusinessActor"><name xml:lang="fr">Utilisateur</name></element>
+    <element identifier="id-be-photo" xsi:type="BusinessEvent"><name xml:lang="fr">Repas photographié</name></element>
+    <element identifier="id-bp-analyser" xsi:type="BusinessProcess"><name xml:lang="fr">Analyser un repas</name></element>
+    <element identifier="id-bp-corriger" xsi:type="BusinessProcess"><name xml:lang="fr">Corriger l’analyse</name><documentation xml:lang="fr">« Ce n’est pas ça, c’est … », ou ajout / retrait d’aliments à la main.</documentation></element>
+    <element identifier="id-bp-suivre" xsi:type="BusinessProcess"><name xml:lang="fr">Suivre sa consommation</name><documentation xml:lang="fr">Historique, évolution, objectifs, coach.</documentation></element>
+    <element identifier="id-bo-repas" xsi:type="BusinessObject"><name xml:lang="fr">Repas</name></element>
+    <element identifier="id-bo-analyse" xsi:type="BusinessObject"><name xml:lang="fr">Analyse nutritionnelle</name></element>
+    <element identifier="id-bo-aliment" xsi:type="BusinessObject"><name xml:lang="fr">Aliment de référence</name></element>
+    <element identifier="id-bo-profil" xsi:type="BusinessObject"><name xml:lang="fr">Profil et objectifs</name></element>
+    <element identifier="id-as-analyse" xsi:type="ApplicationService"><name xml:lang="fr">Analyse de photo</name><documentation xml:lang="fr">POST /api/meals</documentation></element>
+    <element identifier="id-as-correction" xsi:type="ApplicationService"><name xml:lang="fr">Correction d’analyse</name><documentation xml:lang="fr">POST /api/meals/{id}/corrections, PUT …/analyses/manual, POST …/analyses/{aid}/select</documentation></element>
+    <element identifier="id-as-suivi" xsi:type="ApplicationService"><name xml:lang="fr">Suivi, statistiques et coach</name><documentation xml:lang="fr">/api/stats, /api/insights, /api/coach</documentation></element>
+    <element identifier="id-as-recherche" xsi:type="ApplicationService"><name xml:lang="fr">Recherche d’aliments</name><documentation xml:lang="fr">GET /api/foods/search : « poulet carrefour », « skyr myrtille »…</documentation></element>
+    <element identifier="id-ac-front" xsi:type="ApplicationComponent"><name xml:lang="fr">Front Svelte</name><documentation xml:lang="fr">SvelteKit (SPA), proxy Vite vers /api.</documentation></element>
+    <element identifier="id-ai-ui" xsi:type="ApplicationInterface"><name xml:lang="fr">Interface web</name></element>
+    <element identifier="id-ac-api" xsi:type="ApplicationComponent"><name xml:lang="fr">Backend Itadaki (Spring Boot)</name></element>
+    <element identifier="id-ai-rest" xsi:type="ApplicationInterface"><name xml:lang="fr">API REST (Swagger)</name><documentation xml:lang="fr">/swagger-ui.html</documentation></element>
+    <element identifier="id-ac-analysis" xsi:type="ApplicationComponent"><name xml:lang="fr">Pipeline d’analyse</name><documentation xml:lang="fr">MealService, PlateVisionService, NutritionGrounder, AnalysisAssembler</documentation></element>
+    <element identifier="id-ac-correction" xsi:type="ApplicationComponent"><name xml:lang="fr">Pipeline de correction</name><documentation xml:lang="fr">CorrectionInterpreter, CorrectionGuard</documentation></element>
+    <element identifier="id-ac-suivi" xsi:type="ApplicationComponent"><name xml:lang="fr">Suivi et coach</name><documentation xml:lang="fr">StatsService, InsightService, CoachService, HistoryTools</documentation></element>
+    <element identifier="id-ac-jpa" xsi:type="ApplicationComponent"><name xml:lang="fr">Spring Data JPA</name></element>
+    <element identifier="id-ac-s3" xsi:type="ApplicationComponent"><name xml:lang="fr">Stockage photos (S3)</name><documentation xml:lang="fr">PhotoStorageService, ImageProcessor</documentation></element>
+    <element identifier="id-ac-ia" xsi:type="ApplicationComponent"><name xml:lang="fr">Module IA – Spring AI</name><documentation xml:lang="fr">4 ChatClient (vision, nutrition, assistant, coach), Media, sortie structurée, @Tool, SessionMemoryAdvisor, advisors.</documentation></element>
+    <element identifier="id-ac-offapi" xsi:type="ApplicationComponent"><name xml:lang="fr">API Open Food Facts (externe)</name><documentation xml:lang="fr">Utilisée uniquement pour les vignettes produits.</documentation></element>
+    <element identifier="id-ev-photo" xsi:type="ApplicationEvent"><name xml:lang="fr">Photo reçue</name></element>
+    <element identifier="id-ev-corr" xsi:type="ApplicationEvent"><name xml:lang="fr">Phrase de correction reçue</name></element>
+    <element identifier="id-ap-store" xsi:type="ApplicationProcess"><name xml:lang="fr">Normaliser et stocker la photo</name><documentation xml:lang="fr">ImageProcessor + PhotoStorageService (RustFS)</documentation></element>
+    <element identifier="id-ap-vision" xsi:type="ApplicationProcess"><name xml:lang="fr">Reconnaître le plat (vision)</name><documentation xml:lang="fr">PlateVisionService : image via Media → record PlateRecognition</documentation></element>
+    <element identifier="id-ap-ground" xsi:type="ApplicationProcess"><name xml:lang="fr">Ancrer sur la base (tool calling)</name><documentation xml:lang="fr">NutritionGrounder : le modèle appelle @Tool searchFoods</documentation></element>
+    <element identifier="id-ap-calc" xsi:type="ApplicationProcess"><name xml:lang="fr">Calculer nutriments et score (Java)</name><documentation xml:lang="fr">AnalysisAssembler : grammes × valeurs /100 g, Atwater, score A–E</documentation></element>
+    <element identifier="id-ap-interpret" xsi:type="ApplicationProcess"><name xml:lang="fr">Interpréter la correction</name><documentation xml:lang="fr">CorrectionInterpreter → record CorrectionIntent (« Compris : … »)</documentation></element>
+    <element identifier="id-ap-revision" xsi:type="ApplicationProcess"><name xml:lang="fr">Ré-analyser avec contraintes</name><documentation xml:lang="fr">Même photo, session du repas, toutes les corrections accumulées</documentation></element>
+    <element identifier="id-ap-guard" xsi:type="ApplicationProcess"><name xml:lang="fr">Vérifier les corrections</name><documentation xml:lang="fr">CorrectionGuard (Java) : une relance si une correction est ignorée</documentation></element>
+    <element identifier="id-do-meal" xsi:type="DataObject"><name xml:lang="fr">Meal</name><documentation xml:lang="fr">photoKey, eatenAt, mealType, aiSessionId, currentAnalysis</documentation></element>
+    <element identifier="id-do-analysis" xsi:type="DataObject"><name xml:lang="fr">Analysis (tentative)</name><documentation xml:lang="fr">attemptNumber, trigger, userFeedback, correctionIntentJson, dishName, totaux, healthScore</documentation></element>
+    <element identifier="id-do-item" xsi:type="DataObject"><name xml:lang="fr">AnalysisItem</name><documentation xml:lang="fr">name, grams, nutriments, source, foodCode</documentation></element>
+    <element identifier="id-do-food" xsi:type="DataObject"><name xml:lang="fr">FoodReference</name><documentation xml:lang="fr">code, name, brands, valeurs /100 g, Nutri-Score, source</documentation></element>
+    <element identifier="id-do-profile" xsi:type="DataObject"><name xml:lang="fr">UserProfile</name></element>
+    <element identifier="id-do-session" xsi:type="DataObject"><name xml:lang="fr">Session IA (AI_SESSION)</name><documentation xml:lang="fr">Tables créées par Spring AI : une session par photo + une pour le coach</documentation></element>
+    <element identifier="id-do-photo" xsi:type="DataObject"><name xml:lang="fr">Photo du repas</name></element>
+    <element identifier="id-dv-poste" xsi:type="Device"><name xml:lang="fr">Poste local (macOS)</name></element>
+    <element identifier="id-ss-browser" xsi:type="SystemSoftware"><name xml:lang="fr">Navigateur web</name></element>
+    <element identifier="id-ss-node" xsi:type="SystemSoftware"><name xml:lang="fr">Node.js · Vite (dev :5173)</name></element>
+    <element identifier="id-ss-jvm" xsi:type="SystemSoftware"><name xml:lang="fr">JVM 25 · Spring Boot 4.2 (:8080)</name></element>
+    <element identifier="id-ss-h2" xsi:type="SystemSoftware"><name xml:lang="fr">H2 (embarqué, mode fichier)</name></element>
+    <element identifier="id-ss-ollama" xsi:type="SystemSoftware"><name xml:lang="fr">Ollama (:11434)</name></element>
+    <element identifier="id-ss-docker" xsi:type="SystemSoftware"><name xml:lang="fr">Docker</name></element>
+    <element identifier="id-ss-rustfs" xsi:type="SystemSoftware"><name xml:lang="fr">RustFS (S3 :9100)</name></element>
+    <element identifier="id-nd-off" xsi:type="Node"><name xml:lang="fr">Serveurs Open Food Facts (Internet)</name></element>
+    <element identifier="id-ts-sql" xsi:type="TechnologyService"><name xml:lang="fr">Persistance SQL (JDBC)</name></element>
+    <element identifier="id-ts-s3" xsi:type="TechnologyService"><name xml:lang="fr">Stockage objet S3</name></element>
+    <element identifier="id-ts-llm" xsi:type="TechnologyService"><name xml:lang="fr">Inférence LLM (vision + outils)</name></element>
+    <element identifier="id-ar-frontend" xsi:type="Artifact"><name xml:lang="fr">frontend (SvelteKit)</name></element>
+    <element identifier="id-ar-backend" xsi:type="Artifact"><name xml:lang="fr">itadaki (application Spring Boot)</name></element>
+    <element identifier="id-ar-off" xsi:type="Artifact"><name xml:lang="fr">off_foods.csv.gz (50 000 produits)</name><documentation xml:lang="fr">Extrait filtré du dump Open Food Facts, importé dans H2 au premier démarrage.</documentation></element>
+    <element identifier="id-ar-generic" xsi:type="Artifact"><name xml:lang="fr">generic_foods.csv (aliments cuisinés)</name></element>
+    <element identifier="id-ar-db" xsi:type="Artifact"><name xml:lang="fr">data/h2/itadaki.mv.db</name></element>
+    <element identifier="id-ar-gemma" xsi:type="Artifact"><name xml:lang="fr">Modèle gemma4</name></element>
+    <element identifier="id-ar-photos" xsi:type="Artifact"><name xml:lang="fr">Bucket itadaki-photos</name></element>
+    <element identifier="id-g-biz" xsi:type="Grouping"><name xml:lang="fr">Couche métier</name></element>
+    <element identifier="id-g-app" xsi:type="Grouping"><name xml:lang="fr">Couche application</name></element>
+    <element identifier="id-g-tech" xsi:type="Grouping"><name xml:lang="fr">Couche technologie</name></element>
+    <element identifier="id-g-h2" xsi:type="Grouping"><name xml:lang="fr">Persisté dans H2 (data/h2/itadaki.mv.db)</name></element>
+  </elements>
+  <relationships>
+    <relationship identifier="id-r-ass-st-user-dr-saisie" source="id-st-user" target="id-dr-saisie" xsi:type="Association"></relationship>
+    <relationship identifier="id-r-ass-st-jury-co-sujet" source="id-st-jury" target="id-co-sujet" xsi:type="Association"></relationship>
+    <relationship identifier="id-r-inf-dr-saisie-go-suivi" source="id-dr-saisie" target="id-go-suivi" xsi:type="Influence"></relationship>
+    <relationship identifier="id-r-inf-as-erreurs-go-fiable" source="id-as-erreurs" target="id-go-fiable" xsi:type="Influence"></relationship>
+    <relationship identifier="id-r-rea-rq-analyse-go-suivi" source="id-rq-analyse" target="id-go-suivi" xsi:type="Realization"></relationship>
+    <relationship identifier="id-r-rea-rq-historique-go-suivi" source="id-rq-historique" target="id-go-suivi" xsi:type="Realization"></relationship>
+    <relationship identifier="id-r-rea-rq-sources-go-fiable" source="id-rq-sources" target="id-go-fiable" xsi:type="Realization"></relationship>
+    <relationship identifier="id-r-rea-rq-correction-go-fiable" source="id-rq-correction" target="id-go-fiable" xsi:type="Realization"></relationship>
+    <relationship identifier="id-r-rea-pr-calc-go-fiable" source="id-pr-calc" target="id-go-fiable" xsi:type="Realization"></relationship>
+    <relationship identifier="id-r-rea-as-analyse-rq-analyse" source="id-as-analyse" target="id-rq-analyse" xsi:type="Realization"></relationship>
+    <relationship identifier="id-r-rea-as-suivi-rq-historique" source="id-as-suivi" target="id-rq-historique" xsi:type="Realization"></relationship>
+    <relationship identifier="id-r-rea-as-recherche-rq-sources" source="id-as-recherche" target="id-rq-sources" xsi:type="Realization"></relationship>
+    <relationship identifier="id-r-rea-as-correction-rq-correction" source="id-as-correction" target="id-rq-correction" xsi:type="Realization"></relationship>
+    <relationship identifier="id-r-rea-ap-calc-pr-calc" source="id-ap-calc" target="id-pr-calc" xsi:type="Realization"></relationship>
+    <relationship identifier="id-r-ass-ba-user-bp-analyser" source="id-ba-user" target="id-bp-analyser" xsi:type="Assignment"></relationship>
+    <relationship identifier="id-r-ass-ba-user-bp-corriger" source="id-ba-user" target="id-bp-corriger" xsi:type="Assignment"></relationship>
+    <relationship identifier="id-r-ass-ba-user-bp-suivre" source="id-ba-user" target="id-bp-suivre" xsi:type="Assignment"></relationship>
+    <relationship identifier="id-r-tri-be-photo-bp-analyser" source="id-be-photo" target="id-bp-analyser" xsi:type="Triggering"></relationship>
+    <relationship identifier="id-r-tri-bp-analyser-bp-corriger" source="id-bp-analyser" target="id-bp-corriger" xsi:type="Triggering"><name xml:lang="fr">si l’IA se trompe</name></relationship>
+    <relationship identifier="id-r-com-bo-repas-bo-analyse" source="id-bo-repas" target="id-bo-analyse" xsi:type="Composition"><name xml:lang="fr">1..* tentatives</name></relationship>
+    <relationship identifier="id-r-ser-as-analyse-bp-analyser" source="id-as-analyse" target="id-bp-analyser" xsi:type="Serving"></relationship>
+    <relationship identifier="id-r-ser-as-correction-bp-corriger" source="id-as-correction" target="id-bp-corriger" xsi:type="Serving"></relationship>
+    <relationship identifier="id-r-ser-as-suivi-bp-suivre" source="id-as-suivi" target="id-bp-suivre" xsi:type="Serving"></relationship>
+    <relationship identifier="id-r-ser-ai-ui-ba-user" source="id-ai-ui" target="id-ba-user" xsi:type="Serving"></relationship>
+    <relationship identifier="id-r-rea-ac-analysis-as-analyse" source="id-ac-analysis" target="id-as-analyse" xsi:type="Realization"></relationship>
+    <relationship identifier="id-r-rea-ac-correction-as-correction" source="id-ac-correction" target="id-as-correction" xsi:type="Realization"></relationship>
+    <relationship identifier="id-r-rea-ac-suivi-as-suivi" source="id-ac-suivi" target="id-as-suivi" xsi:type="Realization"></relationship>
+    <relationship identifier="id-r-ser-ai-rest-ac-front" source="id-ai-rest" target="id-ac-front" xsi:type="Serving"><name xml:lang="fr">JSON /api</name></relationship>
+    <relationship identifier="id-r-ser-ac-offapi-ac-api" source="id-ac-offapi" target="id-ac-api" xsi:type="Serving"><name xml:lang="fr">vignettes</name></relationship>
+    <relationship identifier="id-r-com-ac-front-ai-ui" source="id-ac-front" target="id-ai-ui" xsi:type="Composition"></relationship>
+    <relationship identifier="id-r-com-ac-api-ai-rest" source="id-ac-api" target="id-ai-rest" xsi:type="Composition"></relationship>
+    <relationship identifier="id-r-com-ac-api-ac-analysis" source="id-ac-api" target="id-ac-analysis" xsi:type="Composition"></relationship>
+    <relationship identifier="id-r-com-ac-api-ac-correction" source="id-ac-api" target="id-ac-correction" xsi:type="Composition"></relationship>
+    <relationship identifier="id-r-com-ac-api-ac-suivi" source="id-ac-api" target="id-ac-suivi" xsi:type="Composition"></relationship>
+    <relationship identifier="id-r-com-ac-api-ac-jpa" source="id-ac-api" target="id-ac-jpa" xsi:type="Composition"></relationship>
+    <relationship identifier="id-r-com-ac-api-ac-s3" source="id-ac-api" target="id-ac-s3" xsi:type="Composition"></relationship>
+    <relationship identifier="id-r-com-ac-api-ac-ia" source="id-ac-api" target="id-ac-ia" xsi:type="Composition"></relationship>
+    <relationship identifier="id-r-ass-ac-ia-ap-vision" source="id-ac-ia" target="id-ap-vision" xsi:type="Assignment"></relationship>
+    <relationship identifier="id-r-ass-ac-ia-ap-ground" source="id-ac-ia" target="id-ap-ground" xsi:type="Assignment"></relationship>
+    <relationship identifier="id-r-ass-ac-ia-ap-interpret" source="id-ac-ia" target="id-ap-interpret" xsi:type="Assignment"></relationship>
+    <relationship identifier="id-r-ass-ac-ia-ap-revision" source="id-ac-ia" target="id-ap-revision" xsi:type="Assignment"></relationship>
+    <relationship identifier="id-r-tri-ev-photo-ap-store" source="id-ev-photo" target="id-ap-store" xsi:type="Triggering"></relationship>
+    <relationship identifier="id-r-tri-ap-store-ap-vision" source="id-ap-store" target="id-ap-vision" xsi:type="Triggering"></relationship>
+    <relationship identifier="id-r-tri-ap-vision-ap-ground" source="id-ap-vision" target="id-ap-ground" xsi:type="Triggering"></relationship>
+    <relationship identifier="id-r-tri-ap-ground-ap-calc" source="id-ap-ground" target="id-ap-calc" xsi:type="Triggering"></relationship>
+    <relationship identifier="id-r-tri-ev-corr-ap-interpret" source="id-ev-corr" target="id-ap-interpret" xsi:type="Triggering"></relationship>
+    <relationship identifier="id-r-tri-ap-interpret-ap-revision" source="id-ap-interpret" target="id-ap-revision" xsi:type="Triggering"></relationship>
+    <relationship identifier="id-r-tri-ap-revision-ap-guard" source="id-ap-revision" target="id-ap-guard" xsi:type="Triggering"></relationship>
+    <relationship identifier="id-r-tri-ap-guard-ap-ground" source="id-ap-guard" target="id-ap-ground" xsi:type="Triggering"><name xml:lang="fr">corrections respectées</name></relationship>
+    <relationship identifier="id-r-flo-ap-guard-ap-revision" source="id-ap-guard" target="id-ap-revision" xsi:type="Flow"><name xml:lang="fr">écart : 1 relance</name></relationship>
+    <relationship identifier="id-r-acc-ap-store-do-photo" source="id-ap-store" target="id-do-photo" xsi:type="Access" accessType="Write"></relationship>
+    <relationship identifier="id-r-acc-ap-ground-do-food" source="id-ap-ground" target="id-do-food" xsi:type="Access" accessType="Read"></relationship>
+    <relationship identifier="id-r-acc-ap-calc-do-analysis" source="id-ap-calc" target="id-do-analysis" xsi:type="Access" accessType="Write"><name xml:lang="fr">tentative n+1 + écart</name></relationship>
+    <relationship identifier="id-r-acc-ap-revision-do-session" source="id-ap-revision" target="id-do-session" xsi:type="Access" accessType="ReadWrite"><name xml:lang="fr">relit les tentatives</name></relationship>
+    <relationship identifier="id-r-rea-do-meal-bo-repas" source="id-do-meal" target="id-bo-repas" xsi:type="Realization"></relationship>
+    <relationship identifier="id-r-rea-do-analysis-bo-analyse" source="id-do-analysis" target="id-bo-analyse" xsi:type="Realization"></relationship>
+    <relationship identifier="id-r-rea-do-food-bo-aliment" source="id-do-food" target="id-bo-aliment" xsi:type="Realization"></relationship>
+    <relationship identifier="id-r-rea-do-profile-bo-profil" source="id-do-profile" target="id-bo-profil" xsi:type="Realization"></relationship>
+    <relationship identifier="id-r-com-do-meal-do-analysis" source="id-do-meal" target="id-do-analysis" xsi:type="Composition"><name xml:lang="fr">1..* tentatives</name></relationship>
+    <relationship identifier="id-r-com-do-analysis-do-item" source="id-do-analysis" target="id-do-item" xsi:type="Composition"><name xml:lang="fr">1..* ingrédients</name></relationship>
+    <relationship identifier="id-r-ass-do-item-do-food" source="id-do-item" target="id-do-food" xsi:type="Association"><name xml:lang="fr">foodCode</name></relationship>
+    <relationship identifier="id-r-ass-do-session-do-meal" source="id-do-session" target="id-do-meal" xsi:type="Association"><name xml:lang="fr">aiSessionId</name></relationship>
+    <relationship identifier="id-r-ass-do-meal-do-photo" source="id-do-meal" target="id-do-photo" xsi:type="Association"><name xml:lang="fr">photoKey</name></relationship>
+    <relationship identifier="id-r-rea-ar-off-do-food" source="id-ar-off" target="id-do-food" xsi:type="Realization"></relationship>
+    <relationship identifier="id-r-rea-ar-generic-do-food" source="id-ar-generic" target="id-do-food" xsi:type="Realization"></relationship>
+    <relationship identifier="id-r-rea-ar-photos-do-photo" source="id-ar-photos" target="id-do-photo" xsi:type="Realization"></relationship>
+    <relationship identifier="id-r-ser-ts-sql-ac-jpa" source="id-ts-sql" target="id-ac-jpa" xsi:type="Serving"></relationship>
+    <relationship identifier="id-r-ser-ts-s3-ac-s3" source="id-ts-s3" target="id-ac-s3" xsi:type="Serving"></relationship>
+    <relationship identifier="id-r-ser-ts-llm-ac-ia" source="id-ts-llm" target="id-ac-ia" xsi:type="Serving"></relationship>
+    <relationship identifier="id-r-rea-ss-h2-ts-sql" source="id-ss-h2" target="id-ts-sql" xsi:type="Realization"></relationship>
+    <relationship identifier="id-r-rea-ss-rustfs-ts-s3" source="id-ss-rustfs" target="id-ts-s3" xsi:type="Realization"></relationship>
+    <relationship identifier="id-r-rea-ss-ollama-ts-llm" source="id-ss-ollama" target="id-ts-llm" xsi:type="Realization"></relationship>
+    <relationship identifier="id-r-ass-ar-off-ss-h2" source="id-ar-off" target="id-ss-h2" xsi:type="Association"><name xml:lang="fr">importé dans</name></relationship>
+    <relationship identifier="id-r-ass-ss-ollama-ar-gemma" source="id-ss-ollama" target="id-ar-gemma" xsi:type="Assignment"></relationship>
+    <relationship identifier="id-r-rea-ar-backend-ac-api" source="id-ar-backend" target="id-ac-api" xsi:type="Realization"></relationship>
+    <relationship identifier="id-r-rea-ar-frontend-ac-front" source="id-ar-frontend" target="id-ac-front" xsi:type="Realization"></relationship>
+    <relationship identifier="id-r-agg-dv-poste-ss-browser" source="id-dv-poste" target="id-ss-browser" xsi:type="Aggregation"></relationship>
+    <relationship identifier="id-r-agg-dv-poste-ss-node" source="id-dv-poste" target="id-ss-node" xsi:type="Aggregation"></relationship>
+    <relationship identifier="id-r-agg-dv-poste-ss-jvm" source="id-dv-poste" target="id-ss-jvm" xsi:type="Aggregation"></relationship>
+    <relationship identifier="id-r-agg-dv-poste-ss-ollama" source="id-dv-poste" target="id-ss-ollama" xsi:type="Aggregation"></relationship>
+    <relationship identifier="id-r-agg-dv-poste-ss-docker" source="id-dv-poste" target="id-ss-docker" xsi:type="Aggregation"></relationship>
+    <relationship identifier="id-r-agg-ss-jvm-ss-h2" source="id-ss-jvm" target="id-ss-h2" xsi:type="Aggregation"></relationship>
+    <relationship identifier="id-r-agg-ss-docker-ss-rustfs" source="id-ss-docker" target="id-ss-rustfs" xsi:type="Aggregation"></relationship>
+    <relationship identifier="id-r-ass-ss-node-ar-frontend" source="id-ss-node" target="id-ar-frontend" xsi:type="Assignment"></relationship>
+    <relationship identifier="id-r-ass-ss-jvm-ar-backend" source="id-ss-jvm" target="id-ar-backend" xsi:type="Assignment"></relationship>
+    <relationship identifier="id-r-ass-ss-jvm-ar-off" source="id-ss-jvm" target="id-ar-off" xsi:type="Assignment"></relationship>
+    <relationship identifier="id-r-ass-ss-h2-ar-db" source="id-ss-h2" target="id-ar-db" xsi:type="Assignment"></relationship>
+    <relationship identifier="id-r-ass-ss-rustfs-ar-photos" source="id-ss-rustfs" target="id-ar-photos" xsi:type="Assignment"></relationship>
+    <relationship identifier="id-r-ser-ss-node-ss-browser" source="id-ss-node" target="id-ss-browser" xsi:type="Serving"><name xml:lang="fr">pages + proxy /api</name></relationship>
+    <relationship identifier="id-r-ser-ss-jvm-ss-node" source="id-ss-jvm" target="id-ss-node" xsi:type="Serving"><name xml:lang="fr">API REST /api</name></relationship>
+    <relationship identifier="id-r-ser-ss-ollama-ss-jvm" source="id-ss-ollama" target="id-ss-jvm" xsi:type="Serving"><name xml:lang="fr">HTTP :11434</name></relationship>
+    <relationship identifier="id-r-ser-ss-rustfs-ss-jvm" source="id-ss-rustfs" target="id-ss-jvm" xsi:type="Serving"><name xml:lang="fr">S3 :9100</name></relationship>
+    <relationship identifier="id-r-ser-nd-off-ss-jvm" source="id-nd-off" target="id-ss-jvm" xsi:type="Serving"><name xml:lang="fr">HTTPS : vignettes</name></relationship>
+  </relationships>
+  <views>
+    <diagrams>
+      <view identifier="id-view-1" xsi:type="Diagram">
+        <name xml:lang="fr">1 · Motivation : pourquoi Itadaki</name>
+        <node identifier="n1-st-user" elementRef="id-st-user" xsi:type="Element" x="40" y="40" w="240" h="70">
+        </node>
+        <node identifier="n1-dr-saisie" elementRef="id-dr-saisie" xsi:type="Element" x="340" y="40" w="240" h="70">
+        </node>
+        <node identifier="n1-as-erreurs" elementRef="id-as-erreurs" xsi:type="Element" x="940" y="40" w="240" h="70">
+        </node>
+        <node identifier="n1-st-jury" elementRef="id-st-jury" xsi:type="Element" x="1540" y="40" w="240" h="70">
+        </node>
+        <node identifier="n1-go-suivi" elementRef="id-go-suivi" xsi:type="Element" x="340" y="200" w="240" h="70">
+        </node>
+        <node identifier="n1-go-fiable" elementRef="id-go-fiable" xsi:type="Element" x="940" y="200" w="240" h="70">
+        </node>
+        <node identifier="n1-co-sujet" elementRef="id-co-sujet" xsi:type="Element" x="1540" y="200" w="240" h="70">
+        </node>
+        <node identifier="n1-rq-analyse" elementRef="id-rq-analyse" xsi:type="Element" x="40" y="360" w="240" h="70">
+        </node>
+        <node identifier="n1-rq-historique" elementRef="id-rq-historique" xsi:type="Element" x="340" y="360" w="240" h="70">
+        </node>
+        <node identifier="n1-rq-sources" elementRef="id-rq-sources" xsi:type="Element" x="640" y="360" w="240" h="70">
+        </node>
+        <node identifier="n1-rq-correction" elementRef="id-rq-correction" xsi:type="Element" x="940" y="360" w="240" h="70">
+        </node>
+        <node identifier="n1-pr-calc" elementRef="id-pr-calc" xsi:type="Element" x="1240" y="360" w="240" h="70">
+        </node>
+        <node identifier="n1-as-analyse" elementRef="id-as-analyse" xsi:type="Element" x="40" y="520" w="240" h="70">
+        </node>
+        <node identifier="n1-as-suivi" elementRef="id-as-suivi" xsi:type="Element" x="340" y="520" w="240" h="70">
+        </node>
+        <node identifier="n1-as-recherche" elementRef="id-as-recherche" xsi:type="Element" x="640" y="520" w="240" h="70">
+        </node>
+        <node identifier="n1-as-correction" elementRef="id-as-correction" xsi:type="Element" x="940" y="520" w="240" h="70">
+        </node>
+        <node identifier="n1-ap-calc" elementRef="id-ap-calc" xsi:type="Element" x="1240" y="520" w="240" h="70">
+        </node>
+        <connection identifier="c1-r-ass-st-user-dr-saisie" relationshipRef="id-r-ass-st-user-dr-saisie" xsi:type="Relationship" source="n1-st-user" target="n1-dr-saisie">
+        </connection>
+        <connection identifier="c1-r-ass-st-jury-co-sujet" relationshipRef="id-r-ass-st-jury-co-sujet" xsi:type="Relationship" source="n1-st-jury" target="n1-co-sujet">
+        </connection>
+        <connection identifier="c1-r-inf-dr-saisie-go-suivi" relationshipRef="id-r-inf-dr-saisie-go-suivi" xsi:type="Relationship" source="n1-dr-saisie" target="n1-go-suivi">
+        </connection>
+        <connection identifier="c1-r-inf-as-erreurs-go-fiable" relationshipRef="id-r-inf-as-erreurs-go-fiable" xsi:type="Relationship" source="n1-as-erreurs" target="n1-go-fiable">
+        </connection>
+        <connection identifier="c1-r-rea-rq-analyse-go-suivi" relationshipRef="id-r-rea-rq-analyse-go-suivi" xsi:type="Relationship" source="n1-rq-analyse" target="n1-go-suivi">
+        </connection>
+        <connection identifier="c1-r-rea-rq-historique-go-suivi" relationshipRef="id-r-rea-rq-historique-go-suivi" xsi:type="Relationship" source="n1-rq-historique" target="n1-go-suivi">
+        </connection>
+        <connection identifier="c1-r-rea-rq-sources-go-fiable" relationshipRef="id-r-rea-rq-sources-go-fiable" xsi:type="Relationship" source="n1-rq-sources" target="n1-go-fiable">
+        </connection>
+        <connection identifier="c1-r-rea-rq-correction-go-fiable" relationshipRef="id-r-rea-rq-correction-go-fiable" xsi:type="Relationship" source="n1-rq-correction" target="n1-go-fiable">
+        </connection>
+        <connection identifier="c1-r-rea-pr-calc-go-fiable" relationshipRef="id-r-rea-pr-calc-go-fiable" xsi:type="Relationship" source="n1-pr-calc" target="n1-go-fiable">
+        </connection>
+        <connection identifier="c1-r-rea-as-analyse-rq-analyse" relationshipRef="id-r-rea-as-analyse-rq-analyse" xsi:type="Relationship" source="n1-as-analyse" target="n1-rq-analyse">
+        </connection>
+        <connection identifier="c1-r-rea-as-suivi-rq-historique" relationshipRef="id-r-rea-as-suivi-rq-historique" xsi:type="Relationship" source="n1-as-suivi" target="n1-rq-historique">
+        </connection>
+        <connection identifier="c1-r-rea-as-recherche-rq-sources" relationshipRef="id-r-rea-as-recherche-rq-sources" xsi:type="Relationship" source="n1-as-recherche" target="n1-rq-sources">
+        </connection>
+        <connection identifier="c1-r-rea-as-correction-rq-correction" relationshipRef="id-r-rea-as-correction-rq-correction" xsi:type="Relationship" source="n1-as-correction" target="n1-rq-correction">
+        </connection>
+        <connection identifier="c1-r-rea-ap-calc-pr-calc" relationshipRef="id-r-rea-ap-calc-pr-calc" xsi:type="Relationship" source="n1-ap-calc" target="n1-pr-calc">
+        </connection>
+      </view>
+      <view identifier="id-view-2" xsi:type="Diagram">
+        <name xml:lang="fr">2 · Vue en couches (vue d’ensemble)</name>
+        <node identifier="n2-g-biz" elementRef="id-g-biz" xsi:type="Element" x="20" y="20" w="1840" h="160">
+          <style><fillColor r="255" g="255" b="220"/><lineColor r="140" g="140" b="140"/></style>
+          <node identifier="n2-ba-user" elementRef="id-ba-user" xsi:type="Element" x="40" y="80" w="240" h="70">
+          </node>
+          <node identifier="n2-be-photo" elementRef="id-be-photo" xsi:type="Element" x="340" y="80" w="240" h="70">
+          </node>
+          <node identifier="n2-bp-analyser" elementRef="id-bp-analyser" xsi:type="Element" x="640" y="80" w="240" h="70">
+          </node>
+          <node identifier="n2-bp-corriger" elementRef="id-bp-corriger" xsi:type="Element" x="940" y="80" w="240" h="70">
+          </node>
+          <node identifier="n2-bp-suivre" elementRef="id-bp-suivre" xsi:type="Element" x="1240" y="80" w="240" h="70">
+          </node>
+        </node>
+        <node identifier="n2-g-app" elementRef="id-g-app" xsi:type="Element" x="20" y="200" w="1840" h="460">
+          <style><fillColor r="225" g="247" b="247"/><lineColor r="140" g="140" b="140"/></style>
+          <node identifier="n2-as-analyse" elementRef="id-as-analyse" xsi:type="Element" x="640" y="240" w="240" h="70">
+          </node>
+          <node identifier="n2-as-correction" elementRef="id-as-correction" xsi:type="Element" x="940" y="240" w="240" h="70">
+          </node>
+          <node identifier="n2-as-suivi" elementRef="id-as-suivi" xsi:type="Element" x="1240" y="240" w="240" h="70">
+          </node>
+          <node identifier="n2-ac-front" elementRef="id-ac-front" xsi:type="Element" x="40" y="490" w="240" h="170">
+            <node identifier="n2-ai-ui" elementRef="id-ai-ui" xsi:type="Element" x="55" y="540" w="210" h="70">
+            </node>
+          </node>
+          <node identifier="n2-ac-api" elementRef="id-ac-api" xsi:type="Element" x="340" y="400" w="1180" h="240">
+            <node identifier="n2-ac-analysis" elementRef="id-ac-analysis" xsi:type="Element" x="640" y="430" w="240" h="70">
+            </node>
+            <node identifier="n2-ac-correction" elementRef="id-ac-correction" xsi:type="Element" x="940" y="430" w="240" h="70">
+            </node>
+            <node identifier="n2-ac-suivi" elementRef="id-ac-suivi" xsi:type="Element" x="1240" y="430" w="240" h="70">
+            </node>
+            <node identifier="n2-ai-rest" elementRef="id-ai-rest" xsi:type="Element" x="360" y="540" w="200" h="70">
+            </node>
+            <node identifier="n2-ac-jpa" elementRef="id-ac-jpa" xsi:type="Element" x="590" y="540" w="220" h="70">
+            </node>
+            <node identifier="n2-ac-s3" elementRef="id-ac-s3" xsi:type="Element" x="830" y="540" w="220" h="70">
+            </node>
+            <node identifier="n2-ac-ia" elementRef="id-ac-ia" xsi:type="Element" x="1080" y="540" w="420" h="70">
+            </node>
+          </node>
+          <node identifier="n2-ac-offapi" elementRef="id-ac-offapi" xsi:type="Element" x="1580" y="485" w="240" h="70">
+          </node>
+        </node>
+        <node identifier="n2-g-tech" elementRef="id-g-tech" xsi:type="Element" x="20" y="680" w="1840" h="270">
+          <style><fillColor r="234" g="244" b="227"/><lineColor r="140" g="140" b="140"/></style>
+          <node identifier="n2-ts-sql" elementRef="id-ts-sql" xsi:type="Element" x="590" y="740" w="220" h="70">
+          </node>
+          <node identifier="n2-ts-s3" elementRef="id-ts-s3" xsi:type="Element" x="830" y="740" w="220" h="70">
+          </node>
+          <node identifier="n2-ts-llm" elementRef="id-ts-llm" xsi:type="Element" x="1180" y="740" w="220" h="70">
+          </node>
+          <node identifier="n2-ar-off" elementRef="id-ar-off" xsi:type="Element" x="340" y="860" w="220" h="70">
+          </node>
+          <node identifier="n2-ss-h2" elementRef="id-ss-h2" xsi:type="Element" x="590" y="860" w="220" h="70">
+          </node>
+          <node identifier="n2-ss-rustfs" elementRef="id-ss-rustfs" xsi:type="Element" x="830" y="860" w="220" h="70">
+          </node>
+          <node identifier="n2-ss-ollama" elementRef="id-ss-ollama" xsi:type="Element" x="1180" y="860" w="220" h="70">
+          </node>
+          <node identifier="n2-ar-gemma" elementRef="id-ar-gemma" xsi:type="Element" x="1430" y="860" w="220" h="70">
+          </node>
+        </node>
+        <connection identifier="c2-r-ass-ba-user-bp-analyser" relationshipRef="id-r-ass-ba-user-bp-analyser" xsi:type="Relationship" source="n2-ba-user" target="n2-bp-analyser">
+          <bendpoint x="160" y="64"/>
+          <bendpoint x="760" y="64"/>
+        </connection>
+        <connection identifier="c2-r-ass-ba-user-bp-corriger" relationshipRef="id-r-ass-ba-user-bp-corriger" xsi:type="Relationship" source="n2-ba-user" target="n2-bp-corriger">
+          <bendpoint x="160" y="54"/>
+          <bendpoint x="1060" y="54"/>
+        </connection>
+        <connection identifier="c2-r-ass-ba-user-bp-suivre" relationshipRef="id-r-ass-ba-user-bp-suivre" xsi:type="Relationship" source="n2-ba-user" target="n2-bp-suivre">
+          <bendpoint x="160" y="44"/>
+          <bendpoint x="1360" y="44"/>
+        </connection>
+        <connection identifier="c2-r-tri-be-photo-bp-analyser" relationshipRef="id-r-tri-be-photo-bp-analyser" xsi:type="Relationship" source="n2-be-photo" target="n2-bp-analyser">
+        </connection>
+        <connection identifier="c2-r-tri-bp-analyser-bp-corriger" relationshipRef="id-r-tri-bp-analyser-bp-corriger" xsi:type="Relationship" source="n2-bp-analyser" target="n2-bp-corriger">
+        </connection>
+        <connection identifier="c2-r-ser-as-analyse-bp-analyser" relationshipRef="id-r-ser-as-analyse-bp-analyser" xsi:type="Relationship" source="n2-as-analyse" target="n2-bp-analyser">
+        </connection>
+        <connection identifier="c2-r-ser-as-correction-bp-corriger" relationshipRef="id-r-ser-as-correction-bp-corriger" xsi:type="Relationship" source="n2-as-correction" target="n2-bp-corriger">
+        </connection>
+        <connection identifier="c2-r-ser-as-suivi-bp-suivre" relationshipRef="id-r-ser-as-suivi-bp-suivre" xsi:type="Relationship" source="n2-as-suivi" target="n2-bp-suivre">
+        </connection>
+        <connection identifier="c2-r-ser-ai-ui-ba-user" relationshipRef="id-r-ser-ai-ui-ba-user" xsi:type="Relationship" source="n2-ai-ui" target="n2-ba-user">
+        </connection>
+        <connection identifier="c2-r-rea-ac-analysis-as-analyse" relationshipRef="id-r-rea-ac-analysis-as-analyse" xsi:type="Relationship" source="n2-ac-analysis" target="n2-as-analyse">
+        </connection>
+        <connection identifier="c2-r-rea-ac-correction-as-correction" relationshipRef="id-r-rea-ac-correction-as-correction" xsi:type="Relationship" source="n2-ac-correction" target="n2-as-correction">
+        </connection>
+        <connection identifier="c2-r-rea-ac-suivi-as-suivi" relationshipRef="id-r-rea-ac-suivi-as-suivi" xsi:type="Relationship" source="n2-ac-suivi" target="n2-as-suivi">
+        </connection>
+        <connection identifier="c2-r-ser-ai-rest-ac-front" relationshipRef="id-r-ser-ai-rest-ac-front" xsi:type="Relationship" source="n2-ai-rest" target="n2-ac-front">
+        </connection>
+        <connection identifier="c2-r-ser-ac-offapi-ac-api" relationshipRef="id-r-ser-ac-offapi-ac-api" xsi:type="Relationship" source="n2-ac-offapi" target="n2-ac-api">
+        </connection>
+        <connection identifier="c2-r-ser-ts-sql-ac-jpa" relationshipRef="id-r-ser-ts-sql-ac-jpa" xsi:type="Relationship" source="n2-ts-sql" target="n2-ac-jpa">
+        </connection>
+        <connection identifier="c2-r-ser-ts-s3-ac-s3" relationshipRef="id-r-ser-ts-s3-ac-s3" xsi:type="Relationship" source="n2-ts-s3" target="n2-ac-s3">
+        </connection>
+        <connection identifier="c2-r-ser-ts-llm-ac-ia" relationshipRef="id-r-ser-ts-llm-ac-ia" xsi:type="Relationship" source="n2-ts-llm" target="n2-ac-ia">
+        </connection>
+        <connection identifier="c2-r-rea-ss-h2-ts-sql" relationshipRef="id-r-rea-ss-h2-ts-sql" xsi:type="Relationship" source="n2-ss-h2" target="n2-ts-sql">
+        </connection>
+        <connection identifier="c2-r-rea-ss-rustfs-ts-s3" relationshipRef="id-r-rea-ss-rustfs-ts-s3" xsi:type="Relationship" source="n2-ss-rustfs" target="n2-ts-s3">
+        </connection>
+        <connection identifier="c2-r-rea-ss-ollama-ts-llm" relationshipRef="id-r-rea-ss-ollama-ts-llm" xsi:type="Relationship" source="n2-ss-ollama" target="n2-ts-llm">
+        </connection>
+        <connection identifier="c2-r-ass-ar-off-ss-h2" relationshipRef="id-r-ass-ar-off-ss-h2" xsi:type="Relationship" source="n2-ar-off" target="n2-ss-h2">
+        </connection>
+        <connection identifier="c2-r-ass-ss-ollama-ar-gemma" relationshipRef="id-r-ass-ss-ollama-ar-gemma" xsi:type="Relationship" source="n2-ss-ollama" target="n2-ar-gemma">
+        </connection>
+      </view>
+      <view identifier="id-view-3" xsi:type="Diagram">
+        <name xml:lang="fr">3 · Pipeline IA : analyse et « ce n’est pas ça »</name>
+        <node identifier="n3-do-photo" elementRef="id-do-photo" xsi:type="Element" x="340" y="40" w="240" h="70">
+        </node>
+        <node identifier="n3-do-food" elementRef="id-do-food" xsi:type="Element" x="940" y="40" w="240" h="70">
+        </node>
+        <node identifier="n3-do-analysis" elementRef="id-do-analysis" xsi:type="Element" x="1240" y="40" w="240" h="70">
+        </node>
+        <node identifier="n3-ev-photo" elementRef="id-ev-photo" xsi:type="Element" x="40" y="200" w="240" h="70">
+        </node>
+        <node identifier="n3-ap-store" elementRef="id-ap-store" xsi:type="Element" x="340" y="200" w="240" h="70">
+        </node>
+        <node identifier="n3-ap-calc" elementRef="id-ap-calc" xsi:type="Element" x="1240" y="200" w="240" h="70">
+        </node>
+        <node identifier="n3-ac-ia" elementRef="id-ac-ia" xsi:type="Element" x="615" y="160" w="590" h="370">
+          <node identifier="n3-ap-vision" elementRef="id-ap-vision" xsi:type="Element" x="640" y="200" w="240" h="70">
+          </node>
+          <node identifier="n3-ap-ground" elementRef="id-ap-ground" xsi:type="Element" x="940" y="200" w="240" h="70">
+          </node>
+          <node identifier="n3-ap-interpret" elementRef="id-ap-interpret" xsi:type="Element" x="640" y="420" w="240" h="70">
+          </node>
+          <node identifier="n3-ap-revision" elementRef="id-ap-revision" xsi:type="Element" x="940" y="420" w="240" h="70">
+          </node>
+        </node>
+        <node identifier="n3-ev-corr" elementRef="id-ev-corr" xsi:type="Element" x="340" y="420" w="240" h="70">
+        </node>
+        <node identifier="n3-ap-guard" elementRef="id-ap-guard" xsi:type="Element" x="1240" y="420" w="240" h="70">
+        </node>
+        <node identifier="n3-do-session" elementRef="id-do-session" xsi:type="Element" x="940" y="600" w="240" h="70">
+        </node>
+        <connection identifier="c3-r-tri-ev-photo-ap-store" relationshipRef="id-r-tri-ev-photo-ap-store" xsi:type="Relationship" source="n3-ev-photo" target="n3-ap-store">
+        </connection>
+        <connection identifier="c3-r-tri-ap-store-ap-vision" relationshipRef="id-r-tri-ap-store-ap-vision" xsi:type="Relationship" source="n3-ap-store" target="n3-ap-vision">
+        </connection>
+        <connection identifier="c3-r-tri-ap-vision-ap-ground" relationshipRef="id-r-tri-ap-vision-ap-ground" xsi:type="Relationship" source="n3-ap-vision" target="n3-ap-ground">
+        </connection>
+        <connection identifier="c3-r-tri-ap-ground-ap-calc" relationshipRef="id-r-tri-ap-ground-ap-calc" xsi:type="Relationship" source="n3-ap-ground" target="n3-ap-calc">
+        </connection>
+        <connection identifier="c3-r-tri-ev-corr-ap-interpret" relationshipRef="id-r-tri-ev-corr-ap-interpret" xsi:type="Relationship" source="n3-ev-corr" target="n3-ap-interpret">
+        </connection>
+        <connection identifier="c3-r-tri-ap-interpret-ap-revision" relationshipRef="id-r-tri-ap-interpret-ap-revision" xsi:type="Relationship" source="n3-ap-interpret" target="n3-ap-revision">
+        </connection>
+        <connection identifier="c3-r-tri-ap-revision-ap-guard" relationshipRef="id-r-tri-ap-revision-ap-guard" xsi:type="Relationship" source="n3-ap-revision" target="n3-ap-guard">
+        </connection>
+        <connection identifier="c3-r-tri-ap-guard-ap-ground" relationshipRef="id-r-tri-ap-guard-ap-ground" xsi:type="Relationship" source="n3-ap-guard" target="n3-ap-ground">
+          <bendpoint x="1360" y="340"/>
+          <bendpoint x="1060" y="340"/>
+        </connection>
+        <connection identifier="c3-r-flo-ap-guard-ap-revision" relationshipRef="id-r-flo-ap-guard-ap-revision" xsi:type="Relationship" source="n3-ap-guard" target="n3-ap-revision">
+          <bendpoint x="1360" y="395"/>
+          <bendpoint x="1060" y="395"/>
+        </connection>
+        <connection identifier="c3-r-acc-ap-store-do-photo" relationshipRef="id-r-acc-ap-store-do-photo" xsi:type="Relationship" source="n3-ap-store" target="n3-do-photo">
+        </connection>
+        <connection identifier="c3-r-acc-ap-ground-do-food" relationshipRef="id-r-acc-ap-ground-do-food" xsi:type="Relationship" source="n3-ap-ground" target="n3-do-food">
+        </connection>
+        <connection identifier="c3-r-acc-ap-calc-do-analysis" relationshipRef="id-r-acc-ap-calc-do-analysis" xsi:type="Relationship" source="n3-ap-calc" target="n3-do-analysis">
+        </connection>
+        <connection identifier="c3-r-acc-ap-revision-do-session" relationshipRef="id-r-acc-ap-revision-do-session" xsi:type="Relationship" source="n3-ap-revision" target="n3-do-session">
+        </connection>
+      </view>
+      <view identifier="id-view-4" xsi:type="Diagram">
+        <name xml:lang="fr">4 · Données : un repas, plusieurs tentatives</name>
+        <node identifier="n4-bo-repas" elementRef="id-bo-repas" xsi:type="Element" x="340" y="40" w="240" h="70">
+        </node>
+        <node identifier="n4-bo-analyse" elementRef="id-bo-analyse" xsi:type="Element" x="640" y="40" w="240" h="70">
+        </node>
+        <node identifier="n4-bo-aliment" elementRef="id-bo-aliment" xsi:type="Element" x="1240" y="40" w="240" h="70">
+        </node>
+        <node identifier="n4-bo-profil" elementRef="id-bo-profil" xsi:type="Element" x="1540" y="40" w="240" h="70">
+        </node>
+        <node identifier="n4-g-h2" elementRef="id-g-h2" xsi:type="Element" x="20" y="160" w="1800" h="140">
+          <style><fillColor r="240" g="240" b="250"/><lineColor r="140" g="140" b="140"/></style>
+          <node identifier="n4-do-session" elementRef="id-do-session" xsi:type="Element" x="40" y="200" w="240" h="70">
+          </node>
+          <node identifier="n4-do-meal" elementRef="id-do-meal" xsi:type="Element" x="340" y="200" w="240" h="70">
+          </node>
+          <node identifier="n4-do-analysis" elementRef="id-do-analysis" xsi:type="Element" x="640" y="200" w="240" h="70">
+          </node>
+          <node identifier="n4-do-item" elementRef="id-do-item" xsi:type="Element" x="940" y="200" w="240" h="70">
+          </node>
+          <node identifier="n4-do-food" elementRef="id-do-food" xsi:type="Element" x="1240" y="200" w="240" h="70">
+          </node>
+          <node identifier="n4-do-profile" elementRef="id-do-profile" xsi:type="Element" x="1540" y="200" w="240" h="70">
+          </node>
+        </node>
+        <node identifier="n4-do-photo" elementRef="id-do-photo" xsi:type="Element" x="340" y="360" w="240" h="70">
+        </node>
+        <node identifier="n4-ar-off" elementRef="id-ar-off" xsi:type="Element" x="1110" y="360" w="240" h="70">
+        </node>
+        <node identifier="n4-ar-generic" elementRef="id-ar-generic" xsi:type="Element" x="1370" y="360" w="240" h="70">
+        </node>
+        <node identifier="n4-ar-photos" elementRef="id-ar-photos" xsi:type="Element" x="340" y="520" w="240" h="70">
+        </node>
+        <connection identifier="c4-r-com-bo-repas-bo-analyse" relationshipRef="id-r-com-bo-repas-bo-analyse" xsi:type="Relationship" source="n4-bo-repas" target="n4-bo-analyse">
+        </connection>
+        <connection identifier="c4-r-rea-do-meal-bo-repas" relationshipRef="id-r-rea-do-meal-bo-repas" xsi:type="Relationship" source="n4-do-meal" target="n4-bo-repas">
+        </connection>
+        <connection identifier="c4-r-rea-do-analysis-bo-analyse" relationshipRef="id-r-rea-do-analysis-bo-analyse" xsi:type="Relationship" source="n4-do-analysis" target="n4-bo-analyse">
+        </connection>
+        <connection identifier="c4-r-rea-do-food-bo-aliment" relationshipRef="id-r-rea-do-food-bo-aliment" xsi:type="Relationship" source="n4-do-food" target="n4-bo-aliment">
+        </connection>
+        <connection identifier="c4-r-rea-do-profile-bo-profil" relationshipRef="id-r-rea-do-profile-bo-profil" xsi:type="Relationship" source="n4-do-profile" target="n4-bo-profil">
+        </connection>
+        <connection identifier="c4-r-ass-do-session-do-meal" relationshipRef="id-r-ass-do-session-do-meal" xsi:type="Relationship" source="n4-do-session" target="n4-do-meal">
+        </connection>
+        <connection identifier="c4-r-com-do-meal-do-analysis" relationshipRef="id-r-com-do-meal-do-analysis" xsi:type="Relationship" source="n4-do-meal" target="n4-do-analysis">
+        </connection>
+        <connection identifier="c4-r-com-do-analysis-do-item" relationshipRef="id-r-com-do-analysis-do-item" xsi:type="Relationship" source="n4-do-analysis" target="n4-do-item">
+        </connection>
+        <connection identifier="c4-r-ass-do-item-do-food" relationshipRef="id-r-ass-do-item-do-food" xsi:type="Relationship" source="n4-do-item" target="n4-do-food">
+        </connection>
+        <connection identifier="c4-r-ass-do-meal-do-photo" relationshipRef="id-r-ass-do-meal-do-photo" xsi:type="Relationship" source="n4-do-meal" target="n4-do-photo">
+        </connection>
+        <connection identifier="c4-r-rea-ar-photos-do-photo" relationshipRef="id-r-rea-ar-photos-do-photo" xsi:type="Relationship" source="n4-ar-photos" target="n4-do-photo">
+        </connection>
+        <connection identifier="c4-r-rea-ar-off-do-food" relationshipRef="id-r-rea-ar-off-do-food" xsi:type="Relationship" source="n4-ar-off" target="n4-do-food">
+        </connection>
+        <connection identifier="c4-r-rea-ar-generic-do-food" relationshipRef="id-r-rea-ar-generic-do-food" xsi:type="Relationship" source="n4-ar-generic" target="n4-do-food">
+        </connection>
+      </view>
+      <view identifier="id-view-5" xsi:type="Diagram">
+        <name xml:lang="fr">5 · Déploiement local</name>
+        <node identifier="n5-nd-off" elementRef="id-nd-off" xsi:type="Element" x="570" y="30" w="220" h="70">
+        </node>
+        <node identifier="n5-dv-poste" elementRef="id-dv-poste" xsi:type="Element" x="20" y="140" w="1330" h="700">
+          <node identifier="n5-ss-browser" elementRef="id-ss-browser" xsi:type="Element" x="60" y="210" w="260" h="70">
+          </node>
+          <node identifier="n5-ss-node" elementRef="id-ss-node" xsi:type="Element" x="40" y="360" w="300" h="180">
+            <node identifier="n5-ar-frontend" elementRef="id-ar-frontend" xsi:type="Element" x="60" y="415" w="260" h="70">
+            </node>
+          </node>
+          <node identifier="n5-ss-jvm" elementRef="id-ss-jvm" xsi:type="Element" x="400" y="320" w="560" h="260">
+            <node identifier="n5-ar-backend" elementRef="id-ar-backend" xsi:type="Element" x="420" y="370" w="250" h="70">
+            </node>
+            <node identifier="n5-ss-h2" elementRef="id-ss-h2" xsi:type="Element" x="690" y="370" w="250" h="70">
+            </node>
+            <node identifier="n5-ar-off" elementRef="id-ar-off" xsi:type="Element" x="420" y="480" w="250" h="70">
+            </node>
+            <node identifier="n5-ar-db" elementRef="id-ar-db" xsi:type="Element" x="690" y="480" w="250" h="70">
+            </node>
+          </node>
+          <node identifier="n5-ss-ollama" elementRef="id-ss-ollama" xsi:type="Element" x="1020" y="320" w="300" h="260">
+            <node identifier="n5-ar-gemma" elementRef="id-ar-gemma" xsi:type="Element" x="1045" y="415" w="250" h="70">
+            </node>
+          </node>
+          <node identifier="n5-ss-docker" elementRef="id-ss-docker" xsi:type="Element" x="400" y="640" w="560" h="180">
+            <node identifier="n5-ss-rustfs" elementRef="id-ss-rustfs" xsi:type="Element" x="420" y="680" w="520" h="120">
+              <node identifier="n5-ar-photos" elementRef="id-ar-photos" xsi:type="Element" x="440" y="715" w="240" h="70">
+              </node>
+            </node>
+          </node>
+        </node>
+        <connection identifier="c5-r-ser-ss-node-ss-browser" relationshipRef="id-r-ser-ss-node-ss-browser" xsi:type="Relationship" source="n5-ss-node" target="n5-ss-browser">
+        </connection>
+        <connection identifier="c5-r-ser-ss-jvm-ss-node" relationshipRef="id-r-ser-ss-jvm-ss-node" xsi:type="Relationship" source="n5-ss-jvm" target="n5-ss-node">
+        </connection>
+        <connection identifier="c5-r-ser-ss-ollama-ss-jvm" relationshipRef="id-r-ser-ss-ollama-ss-jvm" xsi:type="Relationship" source="n5-ss-ollama" target="n5-ss-jvm">
+        </connection>
+        <connection identifier="c5-r-ser-ss-rustfs-ss-jvm" relationshipRef="id-r-ser-ss-rustfs-ss-jvm" xsi:type="Relationship" source="n5-ss-rustfs" target="n5-ss-jvm">
+        </connection>
+        <connection identifier="c5-r-ser-nd-off-ss-jvm" relationshipRef="id-r-ser-nd-off-ss-jvm" xsi:type="Relationship" source="n5-nd-off" target="n5-ss-jvm">
+        </connection>
+        <connection identifier="c5-r-ass-ss-h2-ar-db" relationshipRef="id-r-ass-ss-h2-ar-db" xsi:type="Relationship" source="n5-ss-h2" target="n5-ar-db">
+        </connection>
+      </view>
+    </diagrams>
+  </views>
+</model>

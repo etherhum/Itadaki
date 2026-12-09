@@ -1,0 +1,138 @@
+code,name,category,kcal,proteins,carbs,fat,fiber
+gen-riz-blanc-cuit,Riz blanc cuit,féculents,130,2.7,28.2,0.3,0.4
+gen-riz-complet-cuit,Riz complet cuit,féculents,123,2.7,25.6,1.0,1.8
+gen-riz-cantonais,Riz cantonais,plats,165,5.5,24,5,1
+gen-quinoa-cuit,Quinoa cuit,féculents,120,4.4,21.3,1.9,2.8
+gen-pates-cuites,Pâtes cuites,féculents,157,5.8,30.9,0.9,1.8
+gen-pates-completes-cuites,Pâtes complètes cuites,féculents,150,6,28,1.2,4
+gen-semoule-cuite,Semoule de couscous cuite,féculents,112,3.8,23.2,0.2,1.4
+gen-boulgour-cuit,Boulgour cuit,féculents,83,3.1,18.6,0.2,4.5
+gen-nouilles-cuites,Nouilles de blé cuites,féculents,140,4.5,26,1.5,1.2
+gen-nouilles-riz,Nouilles de riz cuites,féculents,110,1.8,24,0.2,0.9
+gen-pdt-eau,Pommes de terre cuites à l'eau,féculents,80,1.9,17,0.1,1.8
+gen-pdt-sautees,Pommes de terre sautées,féculents,150,2.4,21,6,2
+gen-frites,Frites,féculents,290,3.4,36,14,3.2
+gen-puree,Purée de pommes de terre,féculents,90,2,13,3.3,1.2
+gen-patate-douce,Patate douce cuite,féculents,90,2,20,0.1,3.3
+gen-pain-baguette,Pain blanc (baguette),pains,270,9,55,1.3,2.7
+gen-pain-complet,Pain complet,pains,240,9,44,2.5,7
+gen-pain-burger,Pain à burger,pains,280,9,49,5,2.5
+gen-pain-pita,Pain pita,pains,275,9,55,1.2,2.2
+gen-tortilla,Tortilla de blé,pains,310,8.5,52,7.5,3
+gen-naan,Pain naan,pains,290,9,50,6,2
+gen-lentilles-cuites,Lentilles cuites,légumineuses,116,9,20,0.4,7.9
+gen-pois-chiches-cuits,Pois chiches cuits,légumineuses,164,8.9,27.4,2.6,7.6
+gen-haricots-rouges,Haricots rouges cuits,légumineuses,127,8.7,22.8,0.5,6.4
+gen-houmous,Houmous,légumineuses,250,7.5,14,18,6
+gen-falafel,Falafel,légumineuses,330,13,31,18,5
+gen-poulet-blanc,Blanc de poulet rôti,viandes,165,31,0,3.6,0
+gen-poulet-cuisse,Cuisse de poulet rôtie,viandes,215,26,0,12,0
+gen-poulet-pane,Poulet pané (nuggets),viandes,270,15,17,16,1
+gen-boeuf-steak,Steak de bœuf grillé,viandes,200,28,0,9.5,0
+gen-steak-hache,Steak haché 15% MG cuit,viandes,240,26,0,15,0
+gen-boeuf-bourguignon,Bœuf bourguignon,plats,140,16,3,7,0.5
+gen-porc-cote,Côte de porc grillée,viandes,230,27,0,13,0
+gen-agneau,Agneau rôti,viandes,250,25,0,17,0
+gen-jambon,Jambon blanc,charcuterie,115,20,1,3.5,0
+gen-lardons,Lardons cuits,charcuterie,300,17,0.5,25,0
+gen-saucisse,Saucisse grillée,charcuterie,290,15,1.5,25,0
+gen-viande-kebab,Viande de kebab (döner),viandes,215,17,3,15,0
+gen-saumon,Saumon cuit,poissons,200,22,0,12.5,0
+gen-saumon-cru,Saumon cru (sushi),poissons,180,20,0,11,0
+gen-thon-naturel,Thon au naturel,poissons,115,26,0,1,0
+gen-cabillaud,Cabillaud cuit,poissons,95,21,0,0.9,0
+gen-poisson-pane,Poisson pané,poissons,220,13,19,10,1
+gen-crevettes,Crevettes cuites,poissons,100,21,0,1.5,0
+gen-oeuf-dur,Œuf dur,œufs,145,12.5,0.6,10,0
+gen-oeuf-plat,Œuf au plat,œufs,195,13.5,0.8,15,0
+gen-omelette,Omelette nature,œufs,175,11,1,14,0
+gen-tofu,Tofu nature,végétal,125,13,1.5,7.5,1
+gen-salade-verte,Salade verte (laitue),légumes,15,1.3,1.7,0.2,1.3
+gen-tomate,Tomate crue,légumes,18,0.9,3,0.2,1.2
+gen-concombre,Concombre,légumes,13,0.6,2.3,0.1,0.6
+gen-carotte-cuite,Carottes cuites,légumes,30,0.7,5.5,0.2,2.6
+gen-carotte-rapee,Carottes râpées,légumes,36,0.8,6.6,0.3,2.6
+gen-haricots-verts,Haricots verts cuits,légumes,30,1.9,4.2,0.2,3.4
+gen-brocoli,Brocoli cuit,légumes,30,2.6,3,0.4,2.8
+gen-courgette,Courgette cuite,légumes,17,1.2,2.2,0.3,1.2
+gen-epinards,Épinards cuits,légumes,25,3,1.5,0.5,2.5
+gen-ratatouille,Ratatouille,légumes,60,1.2,5.5,3.5,1.8
+gen-poivron,Poivron,légumes,25,0.9,4.6,0.3,1.8
+gen-oignon,Oignon cuit,légumes,40,1.2,7,0.2,1.7
+gen-champignons,Champignons de Paris cuits,légumes,28,3,1.6,0.5,2.2
+gen-avocat,Avocat,légumes,200,1.6,2,20,5.6
+gen-mais,Maïs doux,légumes,95,3,16,1.5,2.5
+gen-petits-pois,Petits pois cuits,légumes,80,5.5,10,0.5,5.5
+gen-chou,Chou cuit,légumes,25,1.5,3.5,0.3,2.5
+gen-aubergine,Aubergine cuite,légumes,35,1,5,1,2.5
+gen-edamame,Edamame,légumes,120,11,9,5,5
+gen-emmental,Emmental,fromages,375,28,0,29,0
+gen-mozzarella,Mozzarella,fromages,250,18,1,19,0
+gen-feta,Feta,fromages,265,15,1.5,22,0
+gen-parmesan,Parmesan,fromages,400,33,0,29,0
+gen-cheddar,Cheddar,fromages,405,25,0.5,34,0
+gen-yaourt-nature,Yaourt nature,laitiers,55,4.2,5,1.5,0
+gen-sauce-blanche,Sauce blanche (kebab),sauces,330,1.5,6,33,0
+gen-mayonnaise,Mayonnaise,sauces,700,1.4,1.5,76,0
+gen-ketchup,Ketchup,sauces,110,1.3,25,0.2,0.8
+gen-vinaigrette,Vinaigrette,sauces,450,0.3,3,48,0
+gen-sauce-soja,Sauce soja,sauces,60,8,6,0.1,0
+gen-sauce-tomate,Sauce tomate,sauces,45,1.5,7,1.2,1.5
+gen-sauce-bolognaise,Sauce bolognaise,sauces,105,7,5,6.5,1
+gen-sauce-curry,Sauce curry,sauces,130,2,8,10,1.5
+gen-huile-olive,Huile d'olive,matières grasses,900,0,0,100,0
+gen-beurre,Beurre,matières grasses,745,0.7,0.6,82,0
+gen-pizza-margherita,Pizza margherita,plats,250,11,31,9,2
+gen-pizza-reine,Pizza jambon fromage champignons,plats,240,12,28,9,2
+gen-burger,Hamburger (pain steak garnitures),plats,250,13,25,11,1.5
+gen-cheeseburger,Cheeseburger,plats,265,14,25,12.5,1.5
+gen-kebab-sandwich,Sandwich kebab complet,plats,230,11,22,11,1.5
+gen-tacos-fr,Tacos français,plats,250,11,24,12,1.5
+gen-sandwich-jambon-beurre,Sandwich jambon-beurre,plats,260,11,33,9,1.8
+gen-sushi,Sushi / maki,plats,145,6,27,1.5,0.8
+gen-couscous-poulet,Couscous au poulet,plats,145,9,16,5,1.8
+gen-paella,Paella,plats,150,8.5,18,4.5,0.8
+gen-lasagnes,Lasagnes bolognaise,plats,150,8,13,7.5,1
+gen-spaghetti-bolo,Spaghetti bolognaise,plats,140,6.5,19,4,1.5
+gen-carbonara,Pâtes carbonara,plats,190,8,21,8.5,1
+gen-pad-thai,Pad thaï,plats,165,7,22,5.5,1.2
+gen-ramen,Ramen,plats,90,4.5,11,3,0.6
+gen-pho,Soupe phở au bœuf,plats,60,4.5,7,1.5,0.4
+gen-curry-poulet,Curry de poulet,plats,145,12,5,8.5,1
+gen-poulet-tikka,Poulet tikka masala,plats,150,12,6,9,1
+gen-chili,Chili con carne,plats,110,8,9,4.5,3
+gen-tajine,Tajine de poulet aux légumes,plats,110,10,7,4.5,2
+gen-salade-cesar,Salade César,plats,170,9,6,12,1.3
+gen-salade-nicoise,Salade niçoise,plats,110,7,5,7,1.5
+gen-poke-bowl,Poke bowl saumon,plats,150,8,18,5,1.5
+gen-croque-monsieur,Croque-monsieur,plats,260,14,23,12,1.5
+gen-quiche,Quiche lorraine,plats,270,10,18,18,0.8
+gen-gratin-dauphinois,Gratin dauphinois,plats,140,3.5,12,8.5,1.3
+gen-hachis-parmentier,Hachis parmentier,plats,130,7.5,11,6,1.2
+gen-soupe-legumes,Soupe de légumes,plats,35,1,5,1.2,1.2
+gen-pomme,Pomme,fruits,53,0.3,11.6,0.2,2.4
+gen-banane,Banane,fruits,90,1.1,20,0.3,2.6
+gen-orange,Orange,fruits,45,0.9,9,0.2,2
+gen-fraises,Fraises,fruits,33,0.7,6,0.3,2
+gen-raisin,Raisin,fruits,70,0.7,16,0.2,1
+gen-salade-fruits,Salade de fruits,fruits,55,0.6,12,0.2,1.5
+gen-croissant,Croissant,viennoiseries,410,8,45,21,2.2
+gen-pain-chocolat,Pain au chocolat,viennoiseries,420,7.5,46,22,2.6
+gen-crepe,Crêpe nature,desserts,200,6,28,7,1
+gen-chocolat-noir,Chocolat noir,desserts,550,7,35,40,10
+gen-glace-vanille,Glace vanille,desserts,200,3.5,24,10,0
+gen-tarte-pommes,Tarte aux pommes,desserts,240,3,33,11,1.5
+gen-tiramisu,Tiramisu,desserts,290,5.5,28,17,0.5
+gen-cookie,Cookie,desserts,480,5.5,63,23,2.5
+gen-sauce-algerienne,Sauce algérienne,sauces,440,1,8,45,0.5
+gen-sauce-samourai,Sauce samouraï,sauces,480,1,6,50,0.5
+gen-sauce-andalouse,Sauce andalouse,sauces,460,1,7,47,0.5
+gen-sauce-burger,Sauce burger,sauces,420,1,10,41,0.3
+gen-sauce-barbecue,Sauce barbecue,sauces,150,1,34,0.5,0.8
+gen-sauce-aioli,Aïoli,sauces,690,1.5,2,75,0
+gen-sauce-tartare,Sauce tartare,sauces,480,1,5,50,0.3
+gen-sauce-bearnaise,Sauce béarnaise,sauces,500,2,2,54,0
+gen-sauce-fromagere,Sauce fromagère,sauces,180,6,6,15,0
+gen-harissa,Harissa,sauces,70,3,8,3,5
+gen-pesto,Pesto,sauces,500,5,5,50,2
+gen-tzatziki,Tzatziki,sauces,110,4,4,8,0.4
