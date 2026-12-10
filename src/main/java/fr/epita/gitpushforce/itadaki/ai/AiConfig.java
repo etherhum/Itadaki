@@ -1,9 +1,5 @@
 package fr.epita.gitpushforce.itadaki.ai;
 
-import fr.epita.gitpushforce.itadaki.ai.advisor.AiCallMetricsAdvisor;
-import fr.epita.gitpushforce.itadaki.ai.output.PlateRecognition;
-import fr.epita.gitpushforce.itadaki.ai.tool.FoodTools;
-import fr.epita.gitpushforce.itadaki.ai.tool.HistoryTools;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.client.advisor.SimpleLoggerAdvisor;
 import org.springframework.ai.chat.client.advisor.StructuredOutputValidationAdvisor;
@@ -13,6 +9,11 @@ import org.springframework.ai.session.advisor.SessionMemoryAdvisor;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+
+import fr.epita.gitpushforce.itadaki.ai.advisor.AiCallMetricsAdvisor;
+import fr.epita.gitpushforce.itadaki.ai.output.PlateRecognition;
+import fr.epita.gitpushforce.itadaki.ai.tool.FoodTools;
+import fr.epita.gitpushforce.itadaki.ai.tool.HistoryTools;
 
 /**
  * Un ChatClient par rôle, tous construits sur le même modèle Ollama (gemma4, {@code spring.ai.ollama.chat.model}).

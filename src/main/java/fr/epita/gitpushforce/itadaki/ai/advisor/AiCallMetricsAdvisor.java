@@ -1,6 +1,5 @@
 package fr.epita.gitpushforce.itadaki.ai.advisor;
 
-import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.ai.chat.client.ChatClientRequest;
@@ -8,6 +7,8 @@ import org.springframework.ai.chat.client.ChatClientResponse;
 import org.springframework.ai.chat.client.advisor.api.CallAdvisor;
 import org.springframework.ai.chat.client.advisor.api.CallAdvisorChain;
 import org.springframework.core.Ordered;
+
+import lombok.RequiredArgsConstructor;
 
 /**
  * Advisor maison : il entoure chaque appel au modèle (comme un filtre HTTP) pour journaliser

@@ -4,12 +4,14 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-import fr.epita.gitpushforce.itadaki.food.FoodReference;
-import fr.epita.gitpushforce.itadaki.food.FoodSearchService;
-import lombok.RequiredArgsConstructor;
 import org.springframework.ai.tool.annotation.Tool;
 import org.springframework.ai.tool.annotation.ToolParam;
 import org.springframework.stereotype.Component;
+
+import fr.epita.gitpushforce.itadaki.model.FoodReference;
+import fr.epita.gitpushforce.itadaki.service.FoodSearchService;
+
+import lombok.RequiredArgsConstructor;
 
 /**
  * Outil exposé au modèle (tool calling). Spring AI envoie au modèle le nom, la description et le schéma

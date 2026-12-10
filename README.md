@@ -52,7 +52,7 @@ Modèle ArchiMate des couches métier, application et technologie : [`docs/archi
 | Brique | Où | Usage |
 |---|---|---|
 | `ChatClient` ×4 | `ai/AiConfig` | `vision` (photo), `nutrition` (outils OFF), `assistant` (interprétation, conseils), `coach` |
-| Entrée multimodale | `PlateVisionService` | photo jointe au message utilisateur (`Media`, JPEG) |
+| Entrée multimodale | `PlateVisionService` (`PlateVisionServiceImpl`) | photo jointe au message utilisateur (`Media`, JPEG) |
 | Sortie structurée | `ai/output/*` | records Java : `PlateRecognition`, `CorrectionIntent`, `HealthInsights` |
 | Prompts | `resources/prompts/*.st` | templates StringTemplate (système et utilisateur) |
 | Mémoire | `SessionMemoryAdvisor` (session JDBC) | une session par photo (fil des tentatives, image comprise) et une pour le coach |
@@ -99,13 +99,18 @@ itadaki/
 │       │   ├── output/        #   records de sortie structurée
 │       │   ├── tool/          #   @Tool Open Food Facts et historique
 │       │   └── advisor/       #   advisor de métriques (durée, tokens)
-│       ├── analysis/          # photo → analyses → corrections (cœur métier)
-│       ├── food/              # référentiel Open Food Facts
-│       ├── storage/           # photos sur RustFS
-│       ├── tracking/          # journal et évolution de la consommation
-│       ├── profile/           # profil et objectifs
-│       ├── insight/           # scores, suggestions, comparaisons (bonus)
-│       └── common/            # erreurs, utilitaires
+│       ├── controller/        # contrôleurs REST (Meal, Food, Stats, Insight, Profile)
+│       ├── service/           # interfaces des services (couche métier)
+│       │   └── impl/          #   implémentations (*Impl) : transactions, appels Spring AI
+│       ├── repository/        # Spring Data JPA
+│       ├── model/             # entités JPA et valeur nutritionnelle
+│       │   └── enums/         #   énumérations du domaine
+│       ├── dto/               # objets de l'API REST
+│       ├── mapper/            # entités ↔ DTO, calculs d'une analyse
+│       ├── component/         # composants transverses (image, import des aliments, score santé)
+│       ├── client/            # client Open Food Facts
+│       ├── util/              # utilitaires sans état (texte, Markdown, garde-fou des corrections)
+│       └── exception/         # erreurs métier et handler HTTP
 ├── src/main/resources/
 │   ├── application.properties
 │   ├── prompts/               # prompts système (.st)

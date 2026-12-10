@@ -3,15 +3,17 @@ package fr.epita.gitpushforce.itadaki.ai.tool;
 import java.time.LocalDate;
 import java.util.List;
 
-import fr.epita.gitpushforce.itadaki.profile.ProfileDto;
-import fr.epita.gitpushforce.itadaki.profile.ProfileService;
-import fr.epita.gitpushforce.itadaki.tracking.StatsDtos.DailySummary;
-import fr.epita.gitpushforce.itadaki.tracking.StatsDtos.MealBrief;
-import fr.epita.gitpushforce.itadaki.tracking.StatsService;
-import lombok.RequiredArgsConstructor;
 import org.springframework.ai.tool.annotation.Tool;
 import org.springframework.ai.tool.annotation.ToolParam;
 import org.springframework.stereotype.Component;
+
+import fr.epita.gitpushforce.itadaki.dto.ProfileDto;
+import fr.epita.gitpushforce.itadaki.dto.StatsDtos.DailySummary;
+import fr.epita.gitpushforce.itadaki.dto.StatsDtos.MealBrief;
+import fr.epita.gitpushforce.itadaki.service.ProfileService;
+import fr.epita.gitpushforce.itadaki.service.StatsService;
+
+import lombok.RequiredArgsConstructor;
 
 /**
  * Outils du coach : le modèle va lui-même lire l'historique réel de l'utilisateur
