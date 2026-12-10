@@ -5,6 +5,35 @@ POC EPITA (cours Spring AI). Itadaki analyse la photo d'un plat : identification
 riz, c'est du quinoa ») et l'IA relance l'analyse de la même photo à partir de cette correction.
 L'app garde l'historique des photos et des analyses, et suit la consommation dans le temps.
 
+## Start Project
+
+Prérequis : JDK 25, Docker, Ollama natif, Node.js ≥ 22 (détails dans [Prérequis](#prérequis)).
+Toutes les commandes se lancent depuis la racine `itadaki/`.
+
+```bash
+# 0. Une seule fois : config locale
+cp .env.example .env
+
+# 1. Stockage des photos (RustFS) + création du bucket "itadaki-photos"
+docker compose up -d
+#    sans Ollama natif : docker compose --profile ollama up -d
+
+# 2. Ollama (natif sur Mac) : il doit tourner, avec le modèle gemma4
+ollama serve          # si l'app Ollama n'est pas déjà lancée
+ollama pull gemma4    # une seule fois (sinon téléchargé au 1er démarrage du backend)
+
+# 3. Backend → http://localhost:8080 (Swagger : /swagger-ui.html)
+./mvnw spring-boot:run
+
+# 4. Frontend → http://localhost:5173 (dans un autre terminal, /api est relayé vers :8080)
+cd frontend && npm install && npm run dev
+```
+
+Tests : `./mvnw clean test`. Garde le `clean` après un changement d'arborescence, pour ne pas
+tester d'anciennes classes compilées restées dans `target/`.
+
+Les URLs utiles sont listées dans [Lancement](#lancement).
+
 ## Stack
 
 | Couche | Techno |
@@ -140,20 +169,7 @@ a son propre outillage (npm), vit dans `frontend/`.
 
 ## Lancement
 
-```bash
-# 0. Configuration locale (une fois)
-cp .env.example .env
-
-# 1. Infrastructure : RustFS + création du bucket "itadaki-photos"
-docker compose up -d
-#    sans Ollama natif : docker compose --profile ollama up -d
-
-# 2. Backend : http://localhost:8080
-./mvnw spring-boot:run
-
-# 3. Frontend (dev) : http://localhost:5173, /api est relayé vers :8080
-cd frontend && npm install && npm run dev
-```
+Les commandes de démarrage sont dans [Start Project](#start-project). Une fois l'app lancée :
 
 | URL | Quoi |
 |---|---|
