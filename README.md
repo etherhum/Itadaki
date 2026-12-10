@@ -29,8 +29,8 @@ ollama pull gemma4    # une seule fois (sinon téléchargé au 1er démarrage du
 cd frontend && npm install && npm run dev
 ```
 
-Tests : `./mvnw clean test`. Garde le `clean` après un changement d'arborescence, pour ne pas
-tester d'anciennes classes compilées restées dans `target/`.
+Tests : `./mvnw clean verify` (voir [Tests et couverture](#tests-et-couverture)). Garde le `clean`
+après un changement d'arborescence, pour ne pas tester d'anciennes classes compilées restées dans `target/`.
 
 Les URLs utiles sont listées dans [Lancement](#lancement).
 
@@ -183,7 +183,7 @@ Les commandes de démarrage sont dans [Start Project](#start-project). Une fois 
 ## Commandes utiles
 
 ```bash
-./mvnw clean verify                 # build + tests (sans Docker ni Ollama : profil "test")
+./mvnw clean verify                 # build + tests + rapport de couverture (sans Docker ni Ollama)
 cd frontend && npm run check        # typage Svelte/TS
 cd frontend && npm run lint         # prettier + eslint
 cd frontend && npm run build        # build statique dans frontend/build
@@ -192,6 +192,34 @@ docker compose down -v              # stop + suppression des photos
 rm -rf data/                        # réinitialise la base H2
 uv run tools/off-import/extract_off.py   # régénère l'extrait Open Food Facts
 ```
+
+## Tests et couverture
+
+```bash
+./mvnw clean verify                  # tests unitaires + rapport JaCoCo
+open target/site/jacoco/index.html   # rapport de couverture détaillé (ligne par ligne)
+```
+
+Plus de 250 tests, qui tournent **sans Docker, sans Ollama et sans réseau** (profil `test` : H2 en
+mémoire, import Open Food Facts désactivé). JaCoCo mesure environ **97 % des lignes** et
+**88 % des branches** du backend.
+
+| Zone | Ce qui est vérifié |
+|---|---|
+| Calculs (Java, jamais le LLM) | `Nutrients` (échelle, Atwater, arrondis), `AnalysisAssembler` (valeurs de la base × grammes, kcal incohérentes recalculées, référence « riz sec » écartée, plafonds, avertissements), `MealScoreCalculator` (notes A à E), objectifs Mifflin-St Jeor |
+| Corrections | `CorrectionGuard`, `CorrectionIntent` (contraintes rejouées), `AnalysisMapper.diff` (ingrédients ajoutés, retirés, modifiés entre deux tentatives) |
+| Orchestration | `MealServiceImpl` : analyse initiale, correction avec relance du garde-fou, édition manuelle, sélection d'une tentative, suppression et nettoyage en cas d'échec |
+| Services IA | `PlateVisionServiceImpl`, `CorrectionInterpreterImpl`, `NutritionGrounderImpl`, `CoachServiceImpl`, `InsightServiceImpl`, outils `@Tool`, advisor de métriques |
+| Données | `FoodImporter` (CSV, lots, lignes invalides), `FoodSearchServiceImpl` (classement), `StatsServiceImpl` (jour, évolution, série), client Open Food Facts, stockage S3, `ImageProcessor` |
+| API REST | contrôleurs testés avec `MockMvc` (validation, bornes des paramètres, codes HTTP) et `GlobalExceptionHandler` (404, 400, 413, 422, 502) |
+
+**Comment l'IA est testée sans modèle.** `support/FakeChatModel` est un faux `ChatModel` qui renvoie
+des réponses prévues et garde les prompts reçus. Un vrai `ChatClient` est construit dessus : les
+templates `.st`, le schéma JSON de la sortie structurée, la conversion en records et l'envoi de
+l'image sont exercés pour de vrai. Seul le modèle est remplacé.
+
+**Ce que les tests ne couvrent pas** : la qualité des réponses de gemma4 (non déterministe), qui se
+juge à la main sur des photos, et le frontend (`npm run check` et `npm run lint` seulement).
 
 ## Configuration
 
